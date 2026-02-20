@@ -1,0 +1,380 @@
+
+<!--
+============================================================================
+                    QRTOOL WEB - GENERADOR Y ESCÁNER QR
+============================================================================
+
+Desarrollado por: Cristian M. Veliz Cano
+Versión: Web V-01 (Responsive)
+Fecha de Inicio: 19/02/2026
+Contacto: cristianvel2015mvc@gmail.com, 
+GitHub: https://github.com/Speedtige
+Contacto: cristianvel2015mvc@gmail.com, 
+GitHub: https://github.com/Speedtige
+
+----------------------------------------------------------------------------
+
+DESCRIPCIÓN DEL SOFTWARE:
+
+QRTool Web es una aplicación web ligera y autónoma que permite generar y 
+escanear códigos QR directamente desde el navegador, sin necesidad de 
+instalaciones adicionales ni servidores externos.
+
+El sistema está diseñado para funcionar completamente del lado del cliente 
+(Client-Side), garantizando privacidad, portabilidad y compatibilidad con 
+plataformas estáticas como GitHub Pages.
+
+----------------------------------------------------------------------------
+
+CARACTERÍSTICAS PRINCIPALES:
+
+🔹 Generador de Códigos QR:
+    - Genera códigos QR personalizados a partir de texto, URLs o cualquier dato.
+    - Diseño estilizado con opciones visuales modernas.
+    - Descarga directa en formato PNG.
+    - Renderizado dinámico en pantalla.
+
+🔹 Escáner de Códigos QR:
+    - Acceso a cámara del dispositivo (compatible con móviles y escritorio).
+    - Soporte para cámara trasera en dispositivos móviles.
+    - Detección automática en tiempo real.
+    - Visualización inmediata del contenido escaneado.
+
+🔹 Interfaz Moderna:
+    - Diseño limpio y profesional.
+    - Modo Día / Noche.
+    - Totalmente Responsive (adaptable a móviles, tablets y escritorio).
+
+----------------------------------------------------------------------------
+
+TECNOLOGÍAS UTILIZADAS:
+
+- Frontend: HTML5, CSS3 (Flexbox + Responsive Design), JavaScript (ES6+).
+- Librerías Externas:
+    • QRCodeStyling (Generación de QR personalizados).
+    • ZXing (Escaneo de códigos QR vía cámara).
+- API del Navegador:
+    • MediaDevices (getUserMedia para acceso a cámara).
+- Despliegue:
+    • Compatible con GitHub Pages y cualquier hosting estático HTTPS.
+
+----------------------------------------------------------------------------
+
+REQUISITOS TÉCNICOS:
+
+- Navegador moderno compatible con:
+    • ES6+
+    • MediaDevices API
+- Conexión HTTPS obligatoria para acceso a cámara.
+- Permisos de cámara habilitados por el usuario.
+
+----------------------------------------------------------------------------
+
+NOTAS IMPORTANTES:
+
+- No requiere base de datos.
+- No envía datos a servidores externos.
+- Todo el procesamiento se realiza localmente en el navegador.
+- Para que el escáner funcione, la página debe ejecutarse en HTTPS.
+
+============================================================================
+-->
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>QRTool Web - Generador y Escáner</title>
+<link rel="icon" type="favicon.ico" href="favicon.ico">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+    /* --- Estilos Base y Modo Noche --- */
+    :root {
+        --bg-color: #f4f4f9;
+        --container-bg: #ffffff;
+        --text-color: #333333;
+        --primary-color: #6a5acd;
+        --secondary-color: #4b0082;
+        --border-color: #dddddd;
+        --code-bg: #e9e9e9;
+    }
+
+    body.dark-mode {
+        --bg-color: #1a1a1a;
+        --container-bg: #2d2d2d;
+        --text-color: #f0f0f0;
+        --primary-color: #818cf8;
+        --secondary-color: #4f46e5;
+        --border-color: #444444;
+        --code-bg: #404040;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        margin: 0;
+        padding: 20px;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: var(--container-bg);
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: background-color 0.3s;
+    }
+
+    h1, h2 {
+        color: var(--primary-color);
+        text-align: center;
+    }
+
+    textarea {
+        width: 100%;
+        height: 120px;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+        background-color: var(--code-bg);
+        color: var(--text-color);
+        font-size: 1rem;
+        box-sizing: border-box;
+        transition: background-color 0.3s;
+    }
+
+    button {
+        padding: 12px 20px;
+        margin: 10px 5px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background-color: var(--primary-color);
+        color: white;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: background-color 0.3s, transform 0.1s;
+    }
+
+    button:hover {
+        background-color: var(--secondary-color);
+        transform: translateY(-2px);
+    }
+
+    button:active {
+        transform: translateY(0);
+    }
+    
+    .section {
+        margin-bottom: 30px;
+        padding: 20px;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+
+    #qrResult, #scannerResult {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: var(--code-bg);
+        border-radius: 8px;
+        word-wrap: break-word;
+        min-height: 50px;
+    }
+
+    #qrImage, #scannerVideo {
+        display: flex;
+        margin: 20px auto;
+        max-width: 100%;
+        border-radius: 8px;
+        border: 1px solid var(--border-color);
+	    justify-content: center;
+	    align-items: center;
+	    padding: 15px;
+    }
+
+    #scannerVideo {
+        width: 100%;
+        height: auto;
+        max-height: 400px;
+        object-fit: cover;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    /* --- Responsive Design --- */
+    @media (max-width: 768px) {
+        .container {
+            padding: 15px;
+        }
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            font-size: 0.9rem;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>QRTOOL WEB - GENERADOR Y ESCÁNER QR</h1>
+    <p style="text-align:center;">Generador y Escáner de Códigos QR</p>
+    <button onclick="toggleDarkMode()" style="display: block; margin: 0 auto 20px auto;">🌙 Modo Noche / Día ☀️</button>
+
+    <!-- SECCIÓN GENERADOR -->
+    <div class="section">
+        <h2>1. Generar Código QR</h2>
+        <textarea id="qrInput" placeholder="Escribe el texto, URL o cualquier dato para generar el código QR..."></textarea>
+        <button onclick="generateQR()">Generar QR</button>
+        <button onclick="downloadQR()">Descargar Imagen</button>
+        <div id="qrResult"></div>
+        <div id="qrImage" class="hidden"></div>
+    </div>
+
+    <!-- SECCIÓN ESCÁNER -->
+    <div class="section">
+        <h2>2. Escanear Código QR</h2>
+        <button id="startScanBtn" onclick="startScanning()">Iniciar Escáner (Cámara)</button>
+        <button id="stopScanBtn" onclick="stopScanning()" class="hidden">Detener Escáner</button>
+        <video id="scannerVideo" class="hidden"></video>
+        <div id="scannerResult">El resultado del escaneo aparecerá aquí...</div>
+    </div>
+</div>
+<script>
+    if (typeof ZXing === "undefined") {
+        console.error("ZXing no cargó correctamente.");
+    }
+</script>
+<script src="https://unpkg.com/qr-code-styling@1.5.0/lib/qr-code-styling.js"></script>
+<script src="https://unpkg.com/@zxing/library@latest"></script>
+<script>
+    // --- VARIABLES GLOBALES ---
+    let qrCode = null;
+    let codeReader = null;
+    let currentStream = null;
+
+    // --- FUNCIONES DEL MODO NOCHE ---
+    function toggleDarkMode() {
+        document.body.classList.toggle('dark-mode');
+    }
+
+    // --- LÓGICA GENERADOR QR ---
+    function generateQR() {
+        const inputText = document.getElementById('qrInput').value;
+        const qrResultDiv = document.getElementById('qrResult');
+        const qrImage = document.getElementById('qrImage');
+
+        if (!inputText.trim()) {
+            qrResultDiv.textContent = 'Error: El campo de texto no puede estar vacío.';
+            qrImage.classList.add('hidden');
+            return;
+        }
+
+		// Limpiar QR anterior si existe
+		if (qrCode) {
+		    qrImage.innerHTML = "";
+		    qrCode = null;
+		}
+
+        // Crear una instancia del generador QR
+        qrCode = new QRCodeStyling({
+            width: 300,
+            height: 300,
+            data: inputText,
+            margin: 10,
+            qrOptions: { typeNumber: "0", mode: "Byte", errorCorrectionLevel: "Q" },
+            imageOptions: { hideBackgroundDots: true, imageSize: 0.4, margin: 10 },
+            dotsOptions: { type: "dots", color: "#6a5acd" },
+            backgroundOptions: { color: "#ffffff", },
+        });
+
+        // Generar y mostrar el QR
+		qrImage.classList.remove('hidden');
+		qrCode.append(qrImage);
+		qrResultDiv.textContent = '¡Código QR generado con éxito!';
+    }
+
+    function downloadQR() {
+        if (!qrCode) {
+            document.getElementById('qrResult').textContent = 'Error: Genera un código QR antes de intentar descargarlo.';
+            return;
+        }
+        qrCode.download({ name: "qrcode", extension: "png" });
+    }
+
+    // --- LÓGICA ESCÁNER QR ---
+    async function startScanning() {
+        const videoElement = document.getElementById('scannerVideo');
+        const startBtn = document.getElementById('startScanBtn');
+        const stopBtn = document.getElementById('stopScanBtn');
+        const resultDiv = document.getElementById('scannerResult');
+
+        resultDiv.textContent = 'Iniciando cámara...';
+        videoElement.classList.remove('hidden');
+        startBtn.classList.add('hidden');
+        stopBtn.classList.remove('hidden');
+
+        try {
+            // Solicitar permiso y obtener el stream de la cámara
+            currentStream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: 'environment' } // Prefiere la cámara trasera
+            });
+            videoElement.srcObject = currentStream;
+            videoElement.play();
+
+            // Inicializar el lector de ZXing
+			codeReader = new ZXing.BrowserMultiFormatReader();
+			codeReader.decodeFromVideoDevice(null, videoElement, (result, err) => {
+		        if (result) {
+				    const texto = result.getText ? result.getText() : result.text;
+
+				    resultDiv.innerHTML = `
+				        <strong>Dato Escaneado:</strong><br>
+				        ${texto}
+				    `;
+
+				    stopScanning();
+				}
+                // Ignorar errores de escaneo continuo para no saturar la consola
+                // err && console.error(err);
+		    });
+
+        } catch (error) {
+            console.error("Error al acceder a la cámara:", error);
+            resultDiv.textContent = 'Error: No se pudo acceder a la cámara. Asegúrate de dar los permisos necesarios.';
+            stopScanning(); // Asegurarse de resetear el estado si hay un error
+        }
+    }
+
+    function stopScanning() {
+        const videoElement = document.getElementById('scannerVideo');
+        const startBtn = document.getElementById('startScanBtn');
+        const stopBtn = document.getElementById('stopScanBtn');
+        const resultDiv = document.getElementById('scannerResult');
+
+        // Detener el lector de ZXing si está activo
+        if (codeReader) {
+            codeReader.reset();
+        }
+
+        // Detener y liberar el stream de la cámara
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+            currentStream = null;
+        }
+
+        // Ocultar el video y resetear los botones
+        videoElement.classList.add('hidden');
+        startBtn.classList.remove('hidden');
+        stopBtn.classList.add('hidden');
+        
+    }
+
+</script>
+</body>
+</html>
